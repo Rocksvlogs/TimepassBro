@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excuse Generator — TimePassBro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #161616;
+    --border: #2a2a2a;
+    --yellow: #f5e642;
+    --yellow-dim: #f5e64222;
+    --white: #f0ede6;
+    --muted: #555;
+    --green: #42f587;
+    --red: #f54242;
+    --blue: #42b4f5;
+    --orange: #f5a042;
+    --pink: #f542c8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--white); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 0 20px 80px; }
+
+  header { padding: 40px 0 20px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; color: var(--white); }
+  .logo span { color: var(--yellow); }
+  .back-btn { font-size: 13px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 6px; transition: color 0.15s; }
+  .back-btn:hover { color: var(--white); }
+
+  .hero { padding: 48px 0 40px; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(36px, 10vw, 64px); font-weight: 800; line-height: 1.0; letter-spacing: -0.04em; margin-bottom: 16px; }
+  .hero h1 em { color: var(--yellow); font-style: normal; }
+  .hero p { color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 400px; }
+
+  .section-label { font-size: 11px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 14px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .cat-btn {
+    padding: 10px 18px; border-radius: 100px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 6px;
+  }
+  .cat-btn:hover { border-color: #444; color: var(--white); }
+  .cat-btn.active { background: var(--yellow); border-color: var(--yellow); color: #0d0d0d; font-weight: 500; }
+
+  .gen-wrap { margin-bottom: 32px; }
+  #genBtn {
+    width: 100%; padding: 18px; background: var(--yellow); color: #0d0d0d;
+    border: none; border-radius: 12px; font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800; cursor: pointer; letter-spacing: -0.02em;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 4px 0 #b8ac00;
+  }
+  #genBtn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #b8ac00; }
+  #genBtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b8ac00; }
+
+  .excuse-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 28px; margin-bottom: 16px; display: none;
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .excuse-card.show { display: block; }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+  .excuse-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .excuse-tag { font-size: 11px; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.05em; font-weight: 500; }
+  .excuse-tag.skip   { background: rgba(245,164,66,0.15); color: var(--orange); border: 1px solid rgba(245,164,66,0.3); }
+  .excuse-tag.assign { background: rgba(245,66,66,0.15);  color: var(--red);    border: 1px solid rgba(245,66,66,0.3); }
+  .excuse-tag.late   { background: rgba(66,180,245,0.15); color: var(--blue);   border: 1px solid rgba(66,180,245,0.3); }
+  .excuse-tag.ghost  { background: rgba(245,66,200,0.15); color: var(--pink);   border: 1px solid rgba(245,66,200,0.3); }
+  .excuse-tag.text   { background: rgba(66,245,135,0.15); color: var(--green);  border: 1px solid rgba(66,245,135,0.3); }
+  .vibe-label { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  #excuseText {
+    font-size: clamp(18px, 4vw, 24px); font-family: 'Syne', sans-serif; font-weight: 700;
+    line-height: 1.4; letter-spacing: -0.02em; margin-bottom: 20px; color: var(--white);
+  }
+
+  .card-actions { display: flex; gap: 10px; }
+  .action-btn {
+    flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: transparent; color: var(--white); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .action-btn:hover { background: #222; border-color: #444; }
+  .action-btn.copied { background: var(--green); border-color: var(--green); color: #0d0d0d; font-weight: 500; }
+  .action-btn.primary { background: #1e1e1e; }
+
+  .level-bar { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .level-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .level-track { height: 6px; background: #222; border-radius: 3px; overflow: hidden; }
+  .level-fill { height: 100%; border-radius: 3px; transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+
+  .history { margin-top: 8px; }
+  .history-item {
+    padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 8px; font-size: 13px; color: var(--muted); display: flex;
+    align-items: center; gap: 10px; cursor: pointer; transition: all 0.15s;
+  }
+  .history-item:hover { border-color: #444; color: var(--white); }
+  .history-item .h-tag { font-size: 10px; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+  .history-item .h-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .history-item .h-copy { opacity: 0; font-size: 11px; color: var(--yellow); }
+  .history-item:hover .h-copy { opacity: 1; }
+
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty .emoji { font-size: 48px; margin-bottom: 16px; }
+  .empty p { font-size: 14px; }
+
+  footer { text-align: center; padding: 40px 0 20px; color: #333; font-size: 12px; }
+  footer a { color: var(--yellow); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="index.html">TimePass<span>Bro</span></a>
+    <a class="back-btn" href="index.html">← Back to home</a>
+  </header>
+
+  <div class="hero">
+    <h1>Need an<br><em>excuse?</em><br>We got you.</h1>
+    <p>Pick your situation, hit generate, copy the excuse. No questions asked. 😂</p>
+  </div>
+
+  <div class="section-label">Choose your situation</div>
+  <div class="cats">
+    <button class="cat-btn active" data-cat="all" onclick="selectCat(this,'all')">🎲 All</button>
+    <button class="cat-btn" data-cat="skip" onclick="selectCat(this,'skip')">😴 Skipping Class</button>
+    <button class="cat-btn" data-cat="assign" onclick="selectCat(this,'assign')">📚 Missing Assignment</button>
+    <button class="cat-btn" data-cat="late" onclick="selectCat(this,'late')">🕐 Being Late</button>
+    <button class="cat-btn" data-cat="ghost" onclick="selectCat(this,'ghost')">👻 Ghosting Friends</button>
+    <button class="cat-btn" data-cat="text" onclick="selectCat(this,'text')">📱 Not Replying</button>
+  </div>
+
+  <div class="gen-wrap">
+    <button id="genBtn" onclick="generate()">🎲 Generate Excuse</button>
+  </div>
+
+  <div class="excuse-card" id="excuseCard">
+    <div class="excuse-meta">
+      <span class="excuse-tag" id="excuseTag">Skip</span>
+      <span class="vibe-label" id="vibeLabel">🟢 Low Risk</span>
+    </div>
+    <div id="excuseText">Your excuse will appear here...</div>
+    <div class="card-actions">
+      <button class="action-btn primary" id="copyBtn" onclick="copyExcuse()">📋 Copy</button>
+      <button class="action-btn" onclick="generate()">🔄 Another one</button>
+      <button class="action-btn" onclick="shareExcuse()">🔗 Share</button>
+    </div>
+    <div class="level-bar">
+      <div class="level-label"><span>Believability</span><span id="levelPct">0%</span></div>
+      <div class="level-track"><div class="level-fill" id="levelFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div id="historyWrap">
+    <div class="empty" id="emptyState">
+      <div class="emoji">🤔</div>
+      <p>Pick a situation and generate your first excuse bro</p>
+    </div>
+    <div class="history" id="historyList"></div>
+  </div>
+
+  <footer>Part of <a href="index.html">TimePassBro</a> — made with 😂 by <a href="https://www.instagram.com/rocks.vlogs/" target="_blank">rocks.vlogs</a></footer>
+</div>
+
+<script>
+const excuses = {
+  skip: [
+    { text: "Bro my stomach is making sounds like it's producing a full album. Cannot risk it.", vibe: "🟢 Low Risk", level: 72 },
+    { text: "My auto driver dropped me at the wrong college. By the time I figured it out, first half was over.", vibe: "🟡 Medium Risk", level: 58 },
+    { text: "My mom suddenly decided today is the day to visit the entire extended family. I had no say in this.", vibe: "🟢 Low Risk", level: 81 },
+    { text: "Power cut from 6am to 12pm. Phone died. Alarm died. I died inside.", vibe: "🟢 Low Risk", level: 79 },
+    { text: "I woke up, saw the rain and my brain just said no. My mental health is more important than attendance.", vibe: "🔴 High Risk", level: 24 },
+    { text: "My neighbour's dog ate my shoes. Both of them. I am not joking please.", vibe: "🟡 Medium Risk", level: 45 },
+    { text: "There was a huge accident on the main road and everything was blocked for hours.", vibe: "🟢 Low Risk", level: 83 },
+    { text: "My bike tyre punctured literally 2 minutes after I left the house. Terrible timing.", vibe: "🟢 Low Risk", level: 80 },
+  ],
+  assign: [
+    { text: "My laptop crashed and took 3 days of work with it. I'm still in the grieving stage.", vibe: "🟢 Low Risk", level: 76 },
+    { text: "I submitted it but the portal said submitted and then showed not submitted. I have screenshots.", vibe: "🟡 Medium Risk", level: 61 },
+    { text: "I was doing it last night and had a medical emergency at home. Can explain in person if needed.", vibe: "🟢 Low Risk", level: 88 },
+    { text: "My wifi has been down since yesterday. Jio is also not working in my area. It's a sign from god.", vibe: "🟡 Medium Risk", level: 54 },
+    { text: "I did it but emailed from the wrong email id by mistake. Please check spam also.", vibe: "🟢 Low Risk", level: 70 },
+    { text: "My grandfather called and I had to handle things at home. Family first sorry.", vibe: "🟢 Low Risk", level: 85 },
+    { text: "I genuinely thought the deadline was tomorrow. I have been betrayed by my own brain.", vibe: "🟡 Medium Risk", level: 48 },
+    { text: "The assignment file got corrupted when I converted it to PDF. Still trying to recover it.", vibe: "🟡 Medium Risk", level: 63 },
+  ],
+  late: [
+    { text: "Bro the traffic today was not traffic it was a car museum. Everything was just parked on the road.", vibe: "🟢 Low Risk", level: 80 },
+    { text: "My Uber driver went the completely wrong direction and I only realized after 20 minutes.", vibe: "🟢 Low Risk", level: 77 },
+    { text: "There was an accident on the main road and police had diverted everything. Maps was useless.", vibe: "🟢 Low Risk", level: 86 },
+    { text: "My bike got a flat tyre literally 5 minutes after I left. Had to push it to the nearest shop.", vibe: "🟢 Low Risk", level: 82 },
+    { text: "My parents needed urgent help and I couldn't just leave. Sorry bro.", vibe: "🟢 Low Risk", level: 79 },
+    { text: "The bus I was on broke down in the middle of the road. Had to wait for the next one.", vibe: "🟢 Low Risk", level: 84 },
+    { text: "I overslept but that's because I was up till 4am finishing something important. Not lazy just tired.", vibe: "🔴 High Risk", level: 28 },
+    { text: "Google Maps sent me to a completely different location and I had no data to check again.", vibe: "🟡 Medium Risk", level: 65 },
+  ],
+  ghost: [
+    { text: "Yaar I was going through something personal and just needed some time. Not avoiding you I promise.", vibe: "🟢 Low Risk", level: 78 },
+    { text: "My phone screen cracked and touch wasn't working properly. Fixed it now, what's up?", vibe: "🟡 Medium Risk", level: 60 },
+    { text: "I was helping a family member with something serious and completely lost track of everything.", vibe: "🟢 Low Risk", level: 85 },
+    { text: "Bro I went to my native place suddenly and had no signal there for 4 days. Just came back.", vibe: "🟡 Medium Risk", level: 55 },
+    { text: "I was deep in a project and literally had my phone on DND for a week. Bad habit I know.", vibe: "🟡 Medium Risk", level: 50 },
+    { text: "I saw your message and was about to reply and then something came up and then I forgot. Classic me sorry.", vibe: "🔴 High Risk", level: 35 },
+    { text: "I've been really burnt out lately and social media was making it worse so I took a small break.", vibe: "🟢 Low Risk", level: 74 },
+    { text: "Phone was with my sibling the whole time and they don't forward messages. You know how it is.", vibe: "🟡 Medium Risk", level: 52 },
+  ],
+  text: [
+    { text: "Bro I saw it and thought I replied but I only replied in my head. My brain is not okay.", vibe: "🟡 Medium Risk", level: 56 },
+    { text: "My notification wasn't showing properly. Just saw all the messages now, what happened??", vibe: "🟡 Medium Risk", level: 60 },
+    { text: "I was in back to back calls the whole day and my thumbs are tired from typing. Sorry only now free.", vibe: "🟢 Low Risk", level: 72 },
+    { text: "Signal was terrible wherever I was today. WhatsApp wasn't even loading forget replying.", vibe: "🟢 Low Risk", level: 74 },
+    { text: "My phone battery dies at 30% now. Was on low power mode all day and notifications were off.", vibe: "🟡 Medium Risk", level: 64 },
+    { text: "I fell asleep at 7pm like a grandfather and just woke up. Why what happened tell me.", vibe: "🟢 Low Risk", level: 76 },
+    { text: "I'm bad at texting, not bad at caring. You should know this about me by now honestly.", vibe: "🔴 High Risk", level: 30 },
+    { text: "Was in a no phone zone the whole day (exam hall, hospital, interview). Just free now.", vibe: "🟢 Low Risk", level: 88 },
+  ]
+};
+
+const tagClasses = { skip: 'skip', assign: 'assign', late: 'late', ghost: 'ghost', text: 'text' };
+const tagLabels = { skip: 'Skipping Class', assign: 'Missing Assignment', late: 'Being Late', ghost: 'Ghosting', text: 'Not Replying' };
+
+let currentCat = 'all';
+let currentExcuse = null;
+let history = [];
+
+function selectCat(el, cat) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentCat = cat;
+}
+
+function getRandomExcuse(cat) {
+  if (cat === 'all') {
+    const allCats = Object.keys(excuses);
+    cat = allCats[Math.floor(Math.random() * allCats.length)];
+  }
+  const list = excuses[cat];
+  const item = list[Math.floor(Math.random() * list.length)];
+  return { ...item, cat };
+}
+
+function generate() {
+  const excuse = getRandomExcuse(currentCat);
+  currentExcuse = excuse;
+
+  const card = document.getElementById('excuseCard');
+  card.classList.remove('show');
+  void card.offsetWidth;
+  card.classList.add('show');
+
+  const tag = document.getElementById('excuseTag');
+  tag.textContent = tagLabels[excuse.cat];
+  tag.className = 'excuse-tag ' + tagClasses[excuse.cat];
+  document.getElementById('excuseText').textContent = excuse.text;
+  document.getElementById('vibeLabel').textContent = excuse.vibe;
+
+  const fill = document.getElementById('levelFill');
+  fill.style.width = excuse.level + '%';
+  fill.style.background = excuse.level > 70 ? '#42f587' : excuse.level > 45 ? '#f5e642' : '#f54242';
+  document.getElementById('levelPct').textContent = excuse.level + '%';
+
+  const copyBtn = document.getElementById('copyBtn');
+  copyBtn.textContent = '📋 Copy';
+  copyBtn.classList.remove('copied');
+
+  document.getElementById('emptyState').style.display = 'none';
+  addToHistory(excuse);
+}
+
+function addToHistory(excuse) {
+  history.unshift(excuse);
+  if (history.length > 5) history.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  list.innerHTML = history.slice(1).map((e, i) => `
+    <div class="history-item" onclick="reuseExcuse(${i + 1})">
+      <span class="excuse-tag h-tag ${tagClasses[e.cat]}">${tagLabels[e.cat]}</span>
+      <span class="h-text">${e.text}</span>
+      <span class="h-copy">copy ↗</span>
+    </div>
+  `).join('');
+}
+
+function reuseExcuse(i) {
+  const excuse = history[i];
+  currentExcuse = excuse;
+  const card = document.getElementById('excuseCard');
+  card.classList.remove('show');
+  void card.offsetWidth;
+  card.classList.add('show');
+  const tag = document.getElementById('excuseTag');
+  tag.textContent = tagLabels[excuse.cat];
+  tag.className = 'excuse-tag ' + tagClasses[excuse.cat];
+  document.getElementById('excuseText').textContent = excuse.text;
+  document.getElementById('vibeLabel').textContent = excuse.vibe;
+  document.getElementById('levelFill').style.width = excuse.level + '%';
+  document.getElementById('levelFill').style.background = excuse.level > 70 ? '#42f587' : excuse.level > 45 ? '#f5e642' : '#f54242';
+  document.getElementById('levelPct').textContent = excuse.level + '%';
+}
+
+function copyExcuse() {
+  if (!currentExcuse) return;
+  navigator.clipboard.writeText(currentExcuse.text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function shareExcuse() {
+  if (!currentExcuse) return;
+  const text = `Check out this excuse I got from TimePassBro 😂\n\n"${currentExcuse.text}"\n\ntimepassbro.com`;
+  if (navigator.share) {
+    navigator.share({ text });
+  } else {
+    navigator.clipboard.writeText(text);
+    alert('Copied! Share it wherever 😄');
+  }
+}
+</script>
+</body>
+</html>
