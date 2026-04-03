@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimePassBro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #161616;
+    --border: #2a2a2a;
+    --yellow: #f5e642;
+    --white: #f0ede6;
+    --muted: #555;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--white); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 0 20px 80px; }
+
+  header { padding: 40px 0 20px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .logo span { color: var(--yellow); }
+  .badge { background: rgba(245,230,66,0.1); border: 1px solid rgba(245,230,66,0.3); color: var(--yellow); font-size: 11px; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.05em; }
+
+  .hero { padding: 56px 0 48px; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(40px, 10vw, 72px); font-weight: 800; line-height: 1.0; letter-spacing: -0.04em; margin-bottom: 16px; }
+  .hero h1 em { color: var(--yellow); font-style: normal; }
+  .hero p { color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 420px; }
+
+  .section-label { font-size: 11px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 20px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+  .tile {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px 24px; cursor: pointer; text-decoration: none; color: var(--white);
+    display: block; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .tile:hover { transform: translateY(-4px); border-color: #3a3a3a; box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .tile::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s; }
+  .tile:hover::before { opacity: 1; }
+
+  .tile.yellow::before { background: radial-gradient(circle at top left, rgba(245,230,66,0.06), transparent 60%); }
+  .tile.green::before  { background: radial-gradient(circle at top left, rgba(66,245,135,0.06), transparent 60%); }
+  .tile.blue::before   { background: radial-gradient(circle at top left, rgba(66,180,245,0.06), transparent 60%); }
+  .tile.pink::before   { background: radial-gradient(circle at top left, rgba(245,66,200,0.06), transparent 60%); }
+  .tile.orange::before { background: radial-gradient(circle at top left, rgba(245,160,66,0.06), transparent 60%); }
+
+  .tile-icon { font-size: 32px; margin-bottom: 16px; display: block; }
+  .tile-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .tile-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+  .tile-cta { font-size: 12px; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px; }
+  .tile.yellow .tile-cta { color: #f5e642; }
+  .tile.green .tile-cta  { color: #42f587; }
+  .tile.blue .tile-cta   { color: #42b4f5; }
+  .tile.pink .tile-cta   { color: #f542c8; }
+  .tile.orange .tile-cta { color: #f5a042; }
+
+  /* coming soon tile */
+  .tile.soon { opacity: 0.4; cursor: default; }
+  .tile.soon:hover { transform: none; box-shadow: none; border-color: var(--border); }
+  .soon-tag { position: absolute; top: 16px; right: 16px; font-size: 10px; background: #222; border: 1px solid #333; color: #666; padding: 3px 8px; border-radius: 20px; letter-spacing: 0.05em; }
+
+  footer { text-align: center; padding: 48px 0 20px; color: #333; font-size: 12px; }
+  footer span { color: var(--yellow); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">TimePass<span>Bro</span></div>
+    <a href="https://www.instagram.com/rocks.vlogs/" target="_blank" class="badge" style="text-decoration: none;">by rocks.vlogs ✨</a>
+  </header>
+
+  <div class="hero">
+    <h1>Your internet<br><em>time pass</em><br>hub.</h1>
+    <p>Fun stuff to waste your time with. New things dropping regularly. Bookmark this bro. 🔖</p>
+  </div>
+
+  <div class="section-label">Pick your poison</div>
+
+  <div class="grid">
+
+    <!-- Excuse Generator -->
+    <a class="tile yellow" href="excuse.html">
+      <span class="tile-icon">😂</span>
+      <div class="tile-title">Excuse Generator</div>
+      <div class="tile-desc">Need an excuse fast? We got 40+ desi-grade excuses for every situation.</div>
+      <div class="tile-cta">Open → </div>
+    </a>
+
+    <!-- Coming soon tiles -->
+    <div class="tile soon green">
+      <span class="soon-tag">Coming Soon</span>
+      <span class="tile-icon">🔒</span>
+      <div class="tile-title">???</div>
+      <div class="tile-desc">Something is cooking. Stay tuned.</div>
+      <div class="tile-cta">Coming soon →</div>
+    </div>
+
+    <div class="tile soon blue">
+      <span class="soon-tag">Coming Soon</span>
+      <span class="tile-icon">🔒</span>
+      <div class="tile-title">???</div>
+      <div class="tile-desc">Something is cooking. Stay tuned.</div>
+      <div class="tile-cta">Coming soon →</div>
+    </div>
+
+    <div class="tile soon pink">
+      <span class="soon-tag">Coming Soon</span>
+      <span class="tile-icon">🔒</span>
+      <div class="tile-title">???</div>
+      <div class="tile-desc">Something is cooking. Stay tuned.</div>
+      <div class="tile-cta">Coming soon →</div>
+    </div>
+
+  </div>
+
+  <footer>Made with 😂 by <a href="https://www.instagram.com/rocks.vlogs/" target="_blank" style="color: var(--yellow); text-decoration: none;">rocks.vlogs</a> — TimePassBro</footer>
+</div>
+</body>
+</html>
